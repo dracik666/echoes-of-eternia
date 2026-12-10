@@ -40,9 +40,27 @@ for(const def of resourceDefs)for(let i=0;i<def.count;i++){
  resources.push({mesh,type:def.type,label:def.label,baseY:mesh.position.y,phase:Math.random()*6});
 }
 const inventory={crystal:0,herb:0,stone:0};
+const campfires=[];
+function makeCampfire(x,z){
+ const fire=new THREE.Group();fire.position.set(x,0,z);
+ const stoneMat=new THREE.MeshStandardMaterial({color:0x77736a,roughness:1});
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.22,0),stoneMat);rock.position.set(Math.cos(a)*.72,.16,Math.sin(a)*.72);rock.scale.set(1,.7,1);rock.castShadow=true;fire.add(rock)}
+ const woodMat=new THREE.MeshStandardMaterial({color:0x493326});
+ for(let i=0;i<3;i++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,1.05,7),woodMat);log.rotation.z=Math.PI/2;log.rotation.y=i*Math.PI/3;log.position.y=.24;fire.add(log)}
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.32,.95,9),new THREE.MeshBasicMaterial({color:0xff9b38,transparent:true,opacity:.88}));flame.position.y=.72;fire.add(flame);
+ const glow=new THREE.PointLight(0xff8a35,2.1,13);glow.position.y=1.1;fire.add(glow);
+ scene.add(fire);campfires.push({x,z,group:fire,flame,glow,phase:Math.random()*6});
+}
+function buildCampfire(){
+ if(inventory.stone<5||inventory.crystal<3){message.textContent='Na magický táborák potrebuješ 5 kameňov a 3 kryštály.';return}
+ inventory.stone-=5;inventory.crystal-=3;updateInventory();
+ const x=player.position.x-Math.sin(yaw)*2.5,z=player.position.z-Math.cos(yaw)*2.5;
+ makeCampfire(x,z);message.textContent='Postavila si magický táborák. Jeho svetlo zahreje les.';saveGame();
+}
+$('#buildBtn').addEventListener('click',buildCampfire);
 function updateInventory(){ $('#crystals').textContent=inventory.crystal;$('#herbs').textContent=inventory.herb;$('#stones').textContent=inventory.stone; }
-function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes};try{localStorage.setItem('eternia-save-v02',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v02')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
+function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z}))};try{localStorage.setItem('eternia-save-v04',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v04')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
 let gameMinutes=480;loadGame();updateInventory();
 function collectNearest(){let nearest=null,dist=3.4;for(const r of resources){if(!r.mesh.visible)continue;let d=Math.hypot(r.mesh.position.x-player.position.x,r.mesh.position.z-player.position.z);if(d<dist){dist=d;nearest=r}}
  if(!nearest){message.textContent='V blízkosti nič na zbieranie nie je.';return}
@@ -90,6 +108,7 @@ const clock=new THREE.Clock();let autosave=0;
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
  if(Math.abs(moveX)+Math.abs(moveY)>.08){let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX)).normalize();player.position.addScaledVector(dir,7.2*dt);player.rotation.y=Math.atan2(dir.x,dir.z);walking+=dt*9;torso.position.y=1.05+Math.sin(walking)*.035}else torso.position.y=1.05;
  for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}
+ for(const f of campfires){const t=performance.now()*.006+f.phase;f.flame.scale.set(1+.12*Math.sin(t),.9+.22*Math.sin(t*1.7),1+.12*Math.cos(t));f.glow.intensity=1.7+.45*Math.sin(t*1.4)}
  gameMinutes=(gameMinutes+dt*1.8)%1440;let hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$('#clock').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
  let daylight=Math.max(.16,Math.sin((gameMinutes/1440)*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.35+daylight*2;scene.background.setHSL(.43,.16,.12+daylight*.48);scene.fog.color.copy(scene.background);$('#weather').textContent=daylight<.25?'Noc':daylight<.45?'Súmrak':'Jasno';
  updateCamera();renderer.render(scene,camera);autosave+=dt;if(autosave>20){saveGame();autosave=0}}
