@@ -9,11 +9,35 @@ const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+// Small procedural surface textures add material detail without downloading large assets.
+function makeTexture(base,kind){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+ ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
+ for(let i=0;i<950;i++){
+  const x=Math.random()*256,y=Math.random()*256;
+  if(kind==='bark'){
+   ctx.strokeStyle=`rgba(${Math.random()<.5?'25,17,11':'210,166,112'},${.05+Math.random()*.16})`;
+   ctx.lineWidth=.5+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*5,y+8+Math.random()*34);ctx.stroke();
+  }else if(kind==='ground'){
+   ctx.fillStyle=`rgba(${Math.random()<.5?'22,42,18':'180,166,104'},${.035+Math.random()*.13})`;
+   ctx.beginPath();ctx.ellipse(x,y,1+Math.random()*5,1+Math.random()*3,Math.random()*3,0,Math.PI*2);ctx.fill();
+  }else{
+   ctx.strokeStyle=`rgba(32,19,10,${.04+Math.random()*.13})`;ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+12+Math.random()*45,y+(Math.random()-.5)*4);ctx.stroke();
+  }
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+const groundTexture=makeTexture('#526b45','ground');groundTexture.repeat.set(18,18);
+const barkTexture=makeTexture('#594333','bark');
+const timberTexture=makeTexture('#765238','wood');timberTexture.repeat.set(2,1);
+const groundMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTexture,roughness:1});
+const barkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:barkTexture,roughness:1});
+const timberMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:timberTexture,roughness:.92});
 scene.add(new THREE.HemisphereLight(0xdcebdc,0x344a3c,1.6));
 const sun=new THREE.DirectionalLight(0xffe6bd,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const groundGeo=new THREE.PlaneGeometry(440,440,70,70);groundGeo.rotateX(-Math.PI/2);const p=groundGeo.attributes.position;
 for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.035)*1.5+Math.cos(z*.04)*1.2+Math.sin((x+z)*.025)*.8)}
-groundGeo.computeVertexNormals();const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x536d4c,roughness:1}));ground.receiveShadow=true;scene.add(ground);
+groundGeo.computeVertexNormals();const ground=new THREE.Mesh(groundGeo,groundMaterial);ground.receiveShadow=true;scene.add(ground);
 
 const player=new THREE.Group();scene.add(player);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),new THREE.MeshStandardMaterial({color:0x647b72,roughness:.8}));torso.position.y=1.05;torso.castShadow=true;player.add(torso);
@@ -21,7 +45,7 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStan
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.265,16,10,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshStandardMaterial({color:0x342b28}));hair.position.y=1.78;player.add(hair);
 for(const x of [-.16,.16]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,3,7),new THREE.MeshStandardMaterial({color:0x403f35}));leg.position.set(x,.35,0);player.add(leg)}
 
-function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4,7),new THREE.MeshStandardMaterial({color:0x594333}));t.position.y=2;t.castShadow=true;g.add(t);for(let i=0;i<4;i++){let c=new THREE.Mesh(new THREE.ConeGeometry(2.15-i*.24,3.2,8),new THREE.MeshStandardMaterial({color:[0x294c3b,0x345b43,0x3c6749][i%3]}));c.position.y=4+i*.75;c.castShadow=true;g.add(c)}scene.add(g)}
+function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4,7),barkMaterial);t.position.y=2;t.castShadow=true;g.add(t);for(let i=0;i<5;i++){let c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45-i*.12,1),new THREE.MeshStandardMaterial({color:[0x294c3b,0x345b43,0x3c6749][i%3],roughness:1}));c.position.set((Math.random()-.5)*.8,4+i*.52,(Math.random()-.5)*.8);c.scale.set(1.15,.92,1.05);c.castShadow=true;g.add(c)}scene.add(g)}
 for(let i=0;i<145;i++){let a=Math.random()*Math.PI*2,r=13+Math.random()*180;tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.8)}
 for(let i=0;i<80;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*155,x=Math.cos(a)*r,z=Math.sin(a)*r;let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.65),new THREE.MeshStandardMaterial({color:0x68756b,roughness:1}));m.position.set(x,.25,z);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m)}
 
@@ -42,9 +66,11 @@ for(const def of resourceDefs)for(let i=0;i<def.count;i++){
 const inventory={crystal:0,herb:0,stone:0};
 const campfires=[];
 const huts=[];
+const furnitureSets=[];
+const gardenBeds=[];
 function makeHut(x,z){
  const hut=new THREE.Group();hut.position.set(x,0,z);
- const wood=new THREE.MeshStandardMaterial({color:0x68472f,roughness:.95});
+ const wood=timberMaterial;
  const wall=new THREE.MeshStandardMaterial({color:0x806044,roughness:1});
  const roof=new THREE.MeshStandardMaterial({color:0x394b36,roughness:1});
  // Four wooden corner posts
@@ -72,6 +98,49 @@ function buildHut(){
  makeHut(x,z);message.textContent='Tvoj prvý lesný domček je postavený!';saveGame();
 }
 $('#hutBtn').addEventListener('click',buildHut);
+function buildFurnitureSet(x,z){
+ const group=new THREE.Group();group.position.set(x,0,z);
+ const wood=timberMaterial;
+ const cloth=new THREE.MeshStandardMaterial({color:0x9b8060,roughness:1});
+ // A small rustic table
+ const top=new THREE.Mesh(new THREE.BoxGeometry(1.35,.14,.82),wood);top.position.set(0,.92,0);top.castShadow=true;group.add(top);
+ for(const [a,b] of [[-.52,-.27],[.52,-.27],[-.52,.27],[.52,.27]]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.11,.88,.11),wood);leg.position.set(a,.45,b);leg.castShadow=true;group.add(leg)}
+ // A bench beside the table
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(1.25,.16,.38),wood);seat.position.set(0,.52,1.05);seat.castShadow=true;group.add(seat);
+ for(const a of [-.48,.48]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.5,.12),wood);leg.position.set(a,.25,1.05);group.add(leg)}
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.25,.48,.12),wood);back.position.set(0,.86,1.22);group.add(back);
+ // A simple bedroll with a pillow
+ const bed=new THREE.Mesh(new THREE.BoxGeometry(1.05,.22,1.75),cloth);bed.position.set(-1.75,.28,.05);bed.castShadow=true;group.add(bed);
+ const pillow=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.38),new THREE.MeshStandardMaterial({color:0xd5c8a8}));pillow.position.set(-1.75,.48,-.55);group.add(pillow);
+ scene.add(group);furnitureSets.push({x,z,group});
+}
+function buildFurniture(){
+ if(inventory.stone<6||inventory.herb<4){message.textContent='Na nábytkovú súpravu potrebuješ 6 kameňov a 4 byliny.';return}
+ inventory.stone-=6;inventory.herb-=4;updateInventory();
+ const x=player.position.x-Math.sin(yaw)*4,z=player.position.z-Math.cos(yaw)*4;
+ buildFurnitureSet(x,z);message.textContent='Pribudla ti drevená súprava: stôl, lavica a posteľ.';saveGame();
+}
+$('#furnitureBtn').addEventListener('click',buildFurniture);
+function makeGardenBed(x,z,progress=0){
+ const group=new THREE.Group();group.position.set(x,0,z);
+ const soil=new THREE.Mesh(new THREE.BoxGeometry(2.5,.18,1.8),new THREE.MeshStandardMaterial({color:0x493728,roughness:1}));soil.position.y=.12;soil.receiveShadow=true;group.add(soil);
+ const borderMat=timberMaterial;
+ for(const [px,pz,sx,sz] of [[0,-.92,2.65,.13],[0,.92,2.65,.13],[-1.28,0,.13,1.9],[1.28,0,.13,1.9]]){const edge=new THREE.Mesh(new THREE.BoxGeometry(sx,.25,sz),borderMat);edge.position.set(px,.22,pz);edge.castShadow=true;group.add(edge)}
+ const sprouts=[];
+ for(let i=0;i<5;i++){const plant=new THREE.Group();plant.position.set(-.82+i*.41,.24,(i%2?-.28:.28));
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.32,6),new THREE.MeshStandardMaterial({color:0x52733d}));stem.position.y=.16;plant.add(stem);
+  for(let j=0;j<3;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.13,7,5),new THREE.MeshStandardMaterial({color:0x6e9a4f,roughness:.9}));leaf.scale.set(1,.35,1.6);leaf.position.set((j-1)*.09,.22,(j%2?-.08:.08));leaf.rotation.z=(j-1)*.45;plant.add(leaf)}
+  group.add(plant);sprouts.push(plant);
+ }
+ scene.add(group);gardenBeds.push({x,z,group,sprouts,progress,ready:progress>=1});
+}
+function buildGarden(){
+ if(inventory.stone<4||inventory.herb<5){message.textContent='Na záhon potrebuješ 4 kamene a 5 bylín.';return}
+ inventory.stone-=4;inventory.herb-=5;updateInventory();
+ const x=player.position.x-Math.sin(yaw)*4,z=player.position.z-Math.cos(yaw)*4;
+ makeGardenBed(x,z);message.textContent='Záhon je pripravený! Rastlinky dozrejú približne za minútu.';saveGame();
+}
+$('#gardenBtn').addEventListener('click',buildGarden);
 function makeCampfire(x,z){
  const fire=new THREE.Group();fire.position.set(x,0,z);
  const stoneMat=new THREE.MeshStandardMaterial({color:0x77736a,roughness:1});
@@ -90,10 +159,12 @@ function buildCampfire(){
 }
 $('#buildBtn').addEventListener('click',buildCampfire);
 function updateInventory(){ $('#crystals').textContent=inventory.crystal;$('#herbs').textContent=inventory.herb;$('#stones').textContent=inventory.stone; }
-function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z})),huts:huts.map(h=>({x:h.x,z:h.z}))};try{localStorage.setItem('eternia-save-v05',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v05')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));(d.huts||[]).forEach(h=>makeHut(h.x,h.z));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
+function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z})),huts:huts.map(h=>({x:h.x,z:h.z})),furniture:furnitureSets.map(f=>({x:f.x,z:f.z})),gardens:gardenBeds.map(b=>({x:b.x,z:b.z,progress:b.progress}))};try{localStorage.setItem('eternia-save-v06',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v06')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));(d.huts||[]).forEach(h=>makeHut(h.x,h.z));(d.furniture||[]).forEach(f=>buildFurnitureSet(f.x,f.z));(d.gardens||[]).forEach(b=>makeGardenBed(b.x,b.z,b.progress||0));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
 let gameMinutes=480;loadGame();updateInventory();
 function collectNearest(){let nearest=null,dist=3.4;for(const r of resources){if(!r.mesh.visible)continue;let d=Math.hypot(r.mesh.position.x-player.position.x,r.mesh.position.z-player.position.z);if(d<dist){dist=d;nearest=r}}
+ let ripe=null,ripeDist=3.4;for(const b of gardenBeds){if(!b.ready)continue;let d=Math.hypot(b.x-player.position.x,b.z-player.position.z);if(d<ripeDist){ripeDist=d;ripe=b}}
+ if(ripe&&(!nearest||ripeDist<dist)){ripe.ready=false;ripe.progress=0;for(const plant of ripe.sprouts)plant.scale.setScalar(.45);inventory.herb+=4;updateInventory();message.textContent='Úroda zo záhona! Získala si 4 byliny.';saveGame();return}
  if(!nearest){message.textContent='V blízkosti nič na zbieranie nie je.';return}
  nearest.mesh.visible=false;inventory[nearest.type]++;updateInventory();message.textContent=`Získala si: ${nearest.label}!`;saveGame()}
 $('#collectBtn').addEventListener('click',collectNearest);
@@ -139,6 +210,7 @@ const clock=new THREE.Clock();let autosave=0;
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
  if(Math.abs(moveX)+Math.abs(moveY)>.08){let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX)).normalize();player.position.addScaledVector(dir,7.2*dt);player.rotation.y=Math.atan2(dir.x,dir.z);walking+=dt*9;torso.position.y=1.05+Math.sin(walking)*.035}else torso.position.y=1.05;
  for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}
+ for(const b of gardenBeds){if(!b.ready){b.progress=Math.min(1,b.progress+dt/58);const scale=.45+.55*b.progress;for(const plant of b.sprouts)plant.scale.setScalar(scale);if(b.progress>=1){b.ready=true;message.textContent='Záhon dozrel! Príď pozbierať úrodu.'}}}
  for(const f of campfires){const t=performance.now()*.006+f.phase;f.flame.scale.set(1+.12*Math.sin(t),.9+.22*Math.sin(t*1.7),1+.12*Math.cos(t));f.glow.intensity=1.7+.45*Math.sin(t*1.4)}
  gameMinutes=(gameMinutes+dt*1.8)%1440;let hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$('#clock').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
  let daylight=Math.max(.16,Math.sin((gameMinutes/1440)*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.35+daylight*2;scene.background.setHSL(.43,.16,.12+daylight*.48);scene.fog.color.copy(scene.background);$('#weather').textContent=daylight<.25?'Noc':daylight<.45?'Súmrak':'Jasno';

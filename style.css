@@ -2,3 +2,8 @@
 #buildBtn{right:18px;bottom:136px;padding:9px 12px;background:#60442bdc}#saveBtn{right:20px;bottom:190px}@media(min-width:700px){#buildBtn{right:35px;bottom:155px}#saveBtn{right:35px;bottom:215px}}
 
 #hutBtn{right:18px;bottom:184px;padding:9px 12px;background:#46583bdc}@media(min-width:700px){#hutBtn{right:35px;bottom:205px}}
+
+#furnitureBtn{right:18px;bottom:232px;padding:9px 12px;background:#584b39dc}
+#gardenBtn{right:18px;bottom:280px;padding:9px 12px;background:#3e6240dc}
+#saveBtn{right:20px;bottom:328px}
+@media(min-width:700px){#furnitureBtn{right:35px;bottom:255px}#gardenBtn{right:35px;bottom:305px}#saveBtn{right:35px;bottom:355px}}

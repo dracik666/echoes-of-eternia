@@ -1,24 +1,19 @@
-# ECHOES OF ETERNIA – V0.5
+# ECHOES OF ETERNIA · V0.6
 
-Mobilný 3D fantasy prototyp pre Safari.
+Mobilný fantasy prototyp pre Safari na iPhone.
 
-## Novinky vo V0.5
-- Prvý stavebný objekt: malý lesný domček.
-- Recept: 10 kameňov + 8 bylín.
-- Domček má drevené stĺpy, steny, podlahu, dvere a strechu.
-- Postavené domčeky sa ukladajú spolu s táborákmi a inventárom.
-- Aktualizovaná cache Service Worker na V0.5.
+## Obsah V0.6
+- Pohyb joystickom a otáčanie kamery potiahnutím prsta.
+- Prepínanie prvej a tretej osoby.
+- Zbieranie kryštálov, bylín a kameňov.
+- Herný čas a cyklus dňa a noci.
+- Magický táborák a prvý drevený domček.
+- Nová nábytková súprava: stôl, lavica a posteľ.
+- Záhon s rastúcimi rastlinami a zberom úrody.
+- Ukladanie postupu, stavieb a záhonov do prehliadača.
 
-## Ovládanie
-- Ľavý joystick: pohyb.
-- Potiahnutie prstom po svete: otáčanie kamery.
-- Kamera: prepínanie prvej a tretej osoby.
-- Zobrať: pozbieranie najbližšieho kryštálu, byliny alebo kameňa.
-- Táborák: 5 kameňov + 3 kryštály.
-- Domček: 10 kameňov + 8 bylín.
-- Uložiť: uloženie postupu.
+## Nasadenie
+Rozbaľ ZIP a nahraj všetkých 6 súborov do koreňového priečinka repozitára GitHub Pages. Pri aktualizácii nahraď existujúce súbory a potvrď zmeny (Commit changes).
 
-## Nasadenie na GitHub Pages
-Rozbaľ ZIP a nahraj všetkých 6 súborov do koreňového priečinka repozitára. Potvrď commit. Ak je GitHub Pages zapnuté pre vetvu `main` a priečinok `/(root)`, hra bude dostupná na tvojej GitHub Pages adrese.
-
-Poznámka: Ide o postupne rozvíjaný herný prototyp, nie hotovú AAA hru. Three.js sa načítava z CDN, preto je na prvé spustenie potrebné internetové pripojenie.
+## Poznámka
+Ide o postupne rozširovaný 3D prototyp postavený na Three.js, ktoré sa načítava z CDN. Modely stavieb a rastlín sú zatiaľ vytvárané priamo v kóde z 3D objektov. Toto vydanie pridáva herné systémy a základné dekorácie, nie hotové fotorealistické assety. Pre náročnejšiu grafiku budú potrebné samostatné kvalitné 3D modely a textúry.
