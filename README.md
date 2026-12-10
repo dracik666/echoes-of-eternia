@@ -1,20 +1,21 @@
-# ECHOES OF ETERNIA – V0.4
+# ECHOES OF ETERNIA – V0.5
 
 Mobilný 3D fantasy prototyp pre Safari.
 
-## Novinky vo V0.4
-- Magický táborák, ktorý môžeš postaviť v lese.
-- Recept: 5 kameňov + 3 kryštály.
-- Táboráky majú kamenný kruh, drevo, animovaný plameň a svetlo.
-- Umiestnené táboráky sa ukladajú spolu s pozíciou hráča a inventárom.
-- Aktualizovaná cache Service Worker na V0.4, aby sa načítali nové súbory.
+## Novinky vo V0.5
+- Prvý stavebný objekt: malý lesný domček.
+- Recept: 10 kameňov + 8 bylín.
+- Domček má drevené stĺpy, steny, podlahu, dvere a strechu.
+- Postavené domčeky sa ukladajú spolu s táborákmi a inventárom.
+- Aktualizovaná cache Service Worker na V0.5.
 
 ## Ovládanie
 - Ľavý joystick: pohyb.
 - Potiahnutie prstom po svete: otáčanie kamery.
 - Kamera: prepínanie prvej a tretej osoby.
 - Zobrať: pozbieranie najbližšieho kryštálu, byliny alebo kameňa.
-- Táborák: postavenie táboráka, ak máš potrebné suroviny.
+- Táborák: 5 kameňov + 3 kryštály.
+- Domček: 10 kameňov + 8 bylín.
 - Uložiť: uloženie postupu.
 
 ## Nasadenie na GitHub Pages

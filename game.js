@@ -41,6 +41,37 @@ for(const def of resourceDefs)for(let i=0;i<def.count;i++){
 }
 const inventory={crystal:0,herb:0,stone:0};
 const campfires=[];
+const huts=[];
+function makeHut(x,z){
+ const hut=new THREE.Group();hut.position.set(x,0,z);
+ const wood=new THREE.MeshStandardMaterial({color:0x68472f,roughness:.95});
+ const wall=new THREE.MeshStandardMaterial({color:0x806044,roughness:1});
+ const roof=new THREE.MeshStandardMaterial({color:0x394b36,roughness:1});
+ // Four wooden corner posts
+ for(const [px,pz] of [[-1.35,-1.15],[1.35,-1.15],[-1.35,1.15],[1.35,1.15]]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.18,2.25,.18),wood);
+  post.position.set(px,1.12,pz);post.castShadow=true;hut.add(post);
+ }
+ // Low timber walls with an open doorway at the front
+ for(const [px,pz,sx,sz] of [[0,-1.15,2.7,.14],[-1.35,0,.14,2.3],[1.35,0,.14,2.3],[0,1.15,2.7,.14]]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(sx,1.25,sz),wall);
+  panel.position.set(px,.72,pz);panel.castShadow=true;hut.add(panel);
+ }
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(2.65,.12,2.25),wood);
+ floor.position.y=.12;floor.receiveShadow=true;hut.add(floor);
+ const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(2.25,1.55,4),roof);
+ roofMesh.position.y=2.65;roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,1,.78);roofMesh.castShadow=true;hut.add(roofMesh);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.72,1.55,.12),wood);
+ door.position.set(0,.82,-1.24);hut.add(door);
+ scene.add(hut);huts.push({x,z,group:hut});
+}
+function buildHut(){
+ if(inventory.stone<10||inventory.herb<8){message.textContent='Na lesný domček potrebuješ 10 kameňov a 8 bylín.';return}
+ inventory.stone-=10;inventory.herb-=8;updateInventory();
+ const x=player.position.x-Math.sin(yaw)*4,z=player.position.z-Math.cos(yaw)*4;
+ makeHut(x,z);message.textContent='Tvoj prvý lesný domček je postavený!';saveGame();
+}
+$('#hutBtn').addEventListener('click',buildHut);
 function makeCampfire(x,z){
  const fire=new THREE.Group();fire.position.set(x,0,z);
  const stoneMat=new THREE.MeshStandardMaterial({color:0x77736a,roughness:1});
@@ -59,8 +90,8 @@ function buildCampfire(){
 }
 $('#buildBtn').addEventListener('click',buildCampfire);
 function updateInventory(){ $('#crystals').textContent=inventory.crystal;$('#herbs').textContent=inventory.herb;$('#stones').textContent=inventory.stone; }
-function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z}))};try{localStorage.setItem('eternia-save-v04',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v04')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
+function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z})),huts:huts.map(h=>({x:h.x,z:h.z}))};try{localStorage.setItem('eternia-save-v05',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v05')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));(d.huts||[]).forEach(h=>makeHut(h.x,h.z));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
 let gameMinutes=480;loadGame();updateInventory();
 function collectNearest(){let nearest=null,dist=3.4;for(const r of resources){if(!r.mesh.visible)continue;let d=Math.hypot(r.mesh.position.x-player.position.x,r.mesh.position.z-player.position.z);if(d<dist){dist=d;nearest=r}}
  if(!nearest){message.textContent='V blízkosti nič na zbieranie nie je.';return}
