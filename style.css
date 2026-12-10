@@ -31,3 +31,10 @@ button{pointer-events:auto;border:1px solid #c5d89a88;border-radius:20px;padding
 #message{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 34px);white-space:normal;text-align:center;line-height:1.25;font-size:11px;padding:8px 11px;border-radius:20px;background:#102019ed;border:1px solid #d5e5c055;z-index:12}
 @media(max-height:700px){#actionButtons{max-height:calc(100dvh - 205px);gap:4px}#actionButtons button{min-height:30px;padding:5px 9px;font-size:11px}#joystick{width:88px;height:88px;bottom:calc(env(safe-area-inset-bottom) + 48px)}#stick{width:36px;height:36px}#collectBtn{width:64px;height:64px;bottom:calc(env(safe-area-inset-bottom) + 48px)}}
 @media(min-width:700px){.brand{font-size:15px;left:22px}.hint{left:24px}#cameraBtn{right:22px}#inventory{left:22px}#actionButtons{right:24px;max-height:calc(100dvh - 220px)}#actionButtons button{min-width:125px;min-height:40px;font-size:13px}#joystick{left:30px;width:125px;height:125px}#stick{width:50px;height:50px}#collectBtn{right:30px;width:88px;height:88px}}
+
+/* V0.8 visual polish and responsive safe-area layout */
+.brand{background:linear-gradient(135deg,#102019ed,#294337e8);border-color:#d5e5c088;box-shadow:0 4px 18px #0004}
+#inventory{box-shadow:0 5px 18px #0004}
+button{box-shadow:0 3px 12px #0003}
+canvas{image-rendering:auto}
+@media (orientation:landscape) and (max-height:520px){#brand{top:4px}.brand{top:4px}.hint{top:34px}#inventory{top:58px;transform:scale(.88);transform-origin:top left}#actionButtons{top:48%;max-height:calc(100dvh - 112px);gap:3px}#actionButtons button{min-height:28px;padding:4px 8px;font-size:10px}#joystick{width:76px;height:76px;bottom:10px}#stick{width:32px;height:32px}#collectBtn{width:60px;height:60px;bottom:10px}#message{bottom:8px;max-width:48vw;font-size:10px}}

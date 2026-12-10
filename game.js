@@ -14,13 +14,14 @@ scene.background=new THREE.Color(0x9bb7ad);
 scene.fog=new THREE.FogExp2(0x9bb7ad,.0105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;document.body.appendChild(renderer.domElement);
 // Small procedural surface textures add material detail without downloading large assets.
 function makeTexture(base,kind){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');
  ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
- for(let i=0;i<950;i++){
+ for(let i=0;i<2600;i++){
   const x=Math.random()*256,y=Math.random()*256;
   if(kind==='bark'){
    ctx.strokeStyle=`rgba(${Math.random()<.5?'25,17,11':'210,166,112'},${.05+Math.random()*.16})`;
@@ -34,14 +35,15 @@ function makeTexture(base,kind){
  }
  const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
-const groundTexture=makeTexture('#526b45','ground');groundTexture.repeat.set(18,18);
+const groundTexture=makeTexture('#526b45','ground');groundTexture.repeat.set(24,24);
 const barkTexture=makeTexture('#594333','bark');
 const timberTexture=makeTexture('#765238','wood');timberTexture.repeat.set(2,1);
 const groundMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTexture,roughness:1});
 const barkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:barkTexture,roughness:1});
 const timberMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:timberTexture,roughness:.92});
-scene.add(new THREE.HemisphereLight(0xdcebdc,0x344a3c,1.6));
-const sun=new THREE.DirectionalLight(0xffe6bd,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe4f3e8,0x263b32,1.9));
+const ambientFill=new THREE.AmbientLight(0x9bb7a5,.32);scene.add(ambientFill);
+const sun=new THREE.DirectionalLight(0xffe6c6,2.25);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const terrainHeight=(x,z)=>Math.sin(x*.035)*1.5+Math.cos(z*.04)*1.2+Math.sin((x+z)*.025)*.8;
 const groundGeo=new THREE.PlaneGeometry(440,440,70,70);groundGeo.rotateX(-Math.PI/2);const p=groundGeo.attributes.position;
 for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);p.setY(i,terrainHeight(x,z))}
@@ -52,10 +54,45 @@ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),new THREE.Mesh
 const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xc99c78,roughness:.9}));head.position.y=1.72;player.add(head);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.265,16,10,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshStandardMaterial({color:0x342b28}));hair.position.y=1.78;player.add(hair);
 for(const x of [-.16,.16]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,3,7),new THREE.MeshStandardMaterial({color:0x403f35}));leg.position.set(x,.35,0);player.add(leg)}
+// Layered traveler's outfit: mantle, sleeves, leather belt and boots give the avatar a clearer fantasy silhouette.
+const cloakMat=new THREE.MeshStandardMaterial({color:0x405e50,roughness:1});
+const mantle=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),cloakMat);mantle.scale.set(1.18,.48,.82);mantle.position.set(0,1.48,.02);mantle.castShadow=true;player.add(mantle);
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.345,.345,.105,16),new THREE.MeshStandardMaterial({color:0x765238,roughness:.9}));belt.position.y=.82;player.add(belt);
+for(const x of [-.43,.43]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.43,4,8),cloakMat);arm.position.set(x,1.12,0);arm.rotation.z=x<0?-.18:.18;arm.castShadow=true;player.add(arm)}
+for(const x of [-.16,.16]){const boot=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.22,3,7),new THREE.MeshStandardMaterial({color:0x302a22,roughness:.95}));boot.position.set(x,.12,.045);boot.castShadow=true;player.add(boot)}
 
-function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4,7),barkMaterial);t.position.y=2;t.castShadow=true;g.add(t);for(let i=0;i<5;i++){let c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45-i*.12,1),new THREE.MeshStandardMaterial({color:[0x294c3b,0x345b43,0x3c6749][i%3],roughness:1}));c.position.set((Math.random()-.5)*.8,4+i*.52,(Math.random()-.5)*.8);c.scale.set(1.15,.92,1.05);c.castShadow=true;g.add(c)}scene.add(g)}
-for(let i=0;i<145;i++){let a=Math.random()*Math.PI*2,r=13+Math.random()*180;tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.8)}
+
+function tree(x,z,s=1){
+ let g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);g.scale.setScalar(s);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.20,.42,4.7,10),barkMaterial);trunk.position.y=2.35;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
+ // Broad, overlapping leaf clusters create a softer, fuller canopy than the old stacked cones.
+ const palette=[0x294b38,0x355d43,0x416b4a,0x527b50,0x315640];
+ for(let i=0;i<8;i++){
+  const radius=.82+Math.random()*.62;
+  const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,2),new THREE.MeshStandardMaterial({color:palette[i%palette.length],roughness:.96}));
+  const angle=i*2.399;
+  leaf.position.set(Math.cos(angle)*(Math.random()*.9),3.7+Math.random()*2.1,Math.sin(angle)*(Math.random()*.9));
+  leaf.scale.set(1.0,.78+Math.random()*.45,1.0);leaf.castShadow=true;leaf.receiveShadow=true;g.add(leaf);
+ }
+ // A few fine branch arms peek out beneath the canopy.
+ for(let i=0;i<3;i++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,1.35,6),barkMaterial);branch.position.set((i%2?1:-1)*.48,3.15+i*.12,(i<2?-.25:.25));branch.rotation.z=(i%2?-.75:.75);g.add(branch)}
+ scene.add(g);return g;
+}
+for(let i=0;i<112;i++){let a=Math.random()*Math.PI*2,r=13+Math.random()*180;tree(Math.cos(a)*r,Math.sin(a)*r,.72+Math.random()*.95)}
 for(let i=0;i<80;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*155,x=Math.cos(a)*r,z=Math.sin(a)*r;let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.65),new THREE.MeshStandardMaterial({color:0x68756b,roughness:1}));m.position.set(x,.25,z);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m)}
+
+// Rich forest undergrowth: instanced grass keeps the scene detailed while staying light enough for phones.
+const grassGeo=new THREE.ConeGeometry(.055,.48,5);grassGeo.translate(0,.23,0);
+const grassMat=new THREE.MeshStandardMaterial({color:0x6f9252,roughness:1,side:THREE.DoubleSide});
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,3200);const dummy=new THREE.Object3D();
+for(let i=0;i<3200;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*150,x=Math.cos(a)*r,z=Math.sin(a)*r;dummy.position.set(x,terrainHeight(x,z)+.02,z);dummy.rotation.set((Math.random()-.5)*.18,Math.random()*Math.PI*2,(Math.random()-.5)*.22);const h=.55+Math.random()*.9;dummy.scale.set(.7+Math.random()*.7,h,.7+Math.random()*.7);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}
+grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+const flowerColors=[0xd9c8e8,0xe6d69b,0xe9aeb0,0xb6d8d1];
+for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,r=5+Math.random()*125,x=Math.cos(a)*r,z=Math.sin(a)*r;const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.28,5),new THREE.MeshStandardMaterial({color:0x557c43}));stem.position.set(x,terrainHeight(x,z)+.14,z);scene.add(stem);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.075,8,7),new THREE.MeshStandardMaterial({color:flowerColors[i%flowerColors.length],emissive:flowerColors[i%flowerColors.length],emissiveIntensity:.08,roughness:.7}));bloom.position.set(x,terrainHeight(x,z)+.31,z);scene.add(bloom)}
+// Soft fireflies drifting above the forest floor.
+const fireflyGeo=new THREE.SphereGeometry(.045,7,6),fireflyMat=new THREE.MeshBasicMaterial({color:0xd9f6a0,transparent:true,opacity:.8});
+const fireflies=[];for(let i=0;i<46;i++){const f=new THREE.Mesh(fireflyGeo,fireflyMat);f.position.set((Math.random()-.5)*95,1.2+Math.random()*5,(Math.random()-.5)*95);scene.add(f);fireflies.push({mesh:f,phase:Math.random()*6,speed:.4+Math.random()*.7})}
+
 
 // Collectible resources are placed around the forest.
 const resources=[];
@@ -252,6 +289,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
  player.position.y=terrainHeight(player.position.x,player.position.z)+0.04;
  for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}
  for(const a of animals){const t=performance.now()*.001+a.phase;if(a.riding){a.group.position.x=player.position.x+Math.sin(yaw)*1.3;a.group.position.z=player.position.z+Math.cos(yaw)*1.3;a.group.position.y=terrainHeight(a.group.position.x,a.group.position.z)}else if(!a.tamed){a.group.position.x=a.x+Math.sin(t*.25)*.5;a.group.position.z=a.z+Math.cos(t*.22)*.5}}
+ for(const f of fireflies){const t=performance.now()*.001*f.speed+f.phase;f.mesh.position.y=1.2+Math.sin(t)*.55;f.mesh.position.x+=Math.sin(t*.3)*.0015;f.mesh.material.opacity=.55+.4*(.5+.5*Math.sin(t*2));}
  for(const b of gardenBeds){if(!b.ready){b.progress=Math.min(1,b.progress+dt/58);const scale=.45+.55*b.progress;for(const plant of b.sprouts)plant.scale.setScalar(scale);if(b.progress>=1){b.ready=true;message.textContent='Záhon dozrel! Príď pozbierať úrodu.'}}}
  for(const f of campfires){const t=performance.now()*.006+f.phase;f.flame.scale.set(1+.12*Math.sin(t),.9+.22*Math.sin(t*1.7),1+.12*Math.cos(t));f.glow.intensity=1.7+.45*Math.sin(t*1.4)}
  gameMinutes=(gameMinutes+dt*1.8)%1440;let hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$('#clock').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');

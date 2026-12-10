@@ -1,9 +1,14 @@
-# ECHOES OF ETERNIA V0.7.2 FIX
+# ECHOES OF ETERNIA V0.8 – ENCHANTED FOREST
 
-Kompletný balík so všetkými šiestimi súbormi.
+Kompletný balík so šiestimi súbormi. Nahradiť všetkých šesť súborov v koreňovom priečinku GitHub repozitára.
 
-Opravy: odstránené duplicitné tlačidlá a chybné doslovné zápisy \\n, nové rozloženie HUD pre iPhone, viditeľné označenie verzie, zarovnanie postavy s terénom, povolená orientácia na výšku aj na šírku a sieťové načítanie aktuálnych súborov cez nový Service Worker.
+## Novinky
+- Hustejšie lesné porasty s organickejšími korunami stromov.
+- Detailnejšia procedurálna textúra terénu a kôry.
+- Tráva, drobné kvety a svetlušky.
+- Vylepšené osvetlenie, farebné mapovanie a tiene.
+- Doplnené vrstvy oblečenia postavy.
+- Zachované zbieranie, stavanie, záhrada, nábytok, domček, táborák a zvierací spoločníci.
+- Nový cache identifikátor V0.8.
 
-Hra používa Three.js z CDN, preto na prvé načítanie potrebuje internetové pripojenie.
-
-Aktualizácia: nahraď v GitHub repozitári všetkých 6 súborov a potvrď Commit changes.
+Poznámka: ide o procedurálne vytvorený 3D prototyp v Three.js. Grafika je bohatšia a atmosférickejšia, ale nejde o fotorealistické profesionálne assety ani AAA grafiku. Three.js sa načítava z CDN, preto hra potrebuje internetové pripojenie.
