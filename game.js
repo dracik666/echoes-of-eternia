@@ -1,101 +1,100 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const loading = document.querySelector('#loading');
-const message = document.querySelector('#message');
-const cameraBtn = document.querySelector('#cameraBtn');
+const $=s=>document.querySelector(s);
+const message=$('#message');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb7ad);
+scene.fog=new THREE.FogExp2(0x9bb7ad,.0105);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcebdc,0x344a3c,1.6));
+const sun=new THREE.DirectionalLight(0xffe6bd,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const groundGeo=new THREE.PlaneGeometry(440,440,70,70);groundGeo.rotateX(-Math.PI/2);const p=groundGeo.attributes.position;
+for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.035)*1.5+Math.cos(z*.04)*1.2+Math.sin((x+z)*.025)*.8)}
+groundGeo.computeVertexNormals();const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x536d4c,roughness:1}));ground.receiveShadow=true;scene.add(ground);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb7ad);
-scene.fog = new THREE.FogExp2(0x9bb7ad, 0.012);
+const player=new THREE.Group();scene.add(player);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),new THREE.MeshStandardMaterial({color:0x647b72,roughness:.8}));torso.position.y=1.05;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xc99c78,roughness:.9}));head.position.y=1.72;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.265,16,10,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshStandardMaterial({color:0x342b28}));hair.position.y=1.78;player.add(hair);
+for(const x of [-.16,.16]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,3,7),new THREE.MeshStandardMaterial({color:0x403f35}));leg.position.set(x,.35,0);player.add(leg)}
 
-const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 450);
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4,7),new THREE.MeshStandardMaterial({color:0x594333}));t.position.y=2;t.castShadow=true;g.add(t);for(let i=0;i<4;i++){let c=new THREE.Mesh(new THREE.ConeGeometry(2.15-i*.24,3.2,8),new THREE.MeshStandardMaterial({color:[0x294c3b,0x345b43,0x3c6749][i%3]}));c.position.y=4+i*.75;c.castShadow=true;g.add(c)}scene.add(g)}
+for(let i=0;i<145;i++){let a=Math.random()*Math.PI*2,r=13+Math.random()*180;tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.8)}
+for(let i=0;i<80;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*155,x=Math.cos(a)*r,z=Math.sin(a)*r;let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.65),new THREE.MeshStandardMaterial({color:0x68756b,roughness:1}));m.position.set(x,.25,z);m.rotation.set(Math.random(),Math.random(),Math.random());m.castShadow=true;scene.add(m)}
 
-scene.add(new THREE.HemisphereLight(0xdcebdc, 0x344a3c, 1.8));
-const sun = new THREE.DirectionalLight(0xffe6bd, 2.2);
-sun.position.set(-35,65,25); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
-
-const groundGeo = new THREE.PlaneGeometry(420,420,70,70);
-groundGeo.rotateX(-Math.PI/2);
-const pos = groundGeo.attributes.position;
-for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i), z=pos.getZ(i);
-  pos.setY(i, Math.sin(x*.035)*1.5 + Math.cos(z*.04)*1.2 + Math.sin((x+z)*.025)*.8);
+// Collectible resources are placed around the forest.
+const resources=[];
+const resourceDefs=[
+ {type:'crystal',label:'kryštál',color:0x8fe6e2,geometry:()=>new THREE.OctahedronGeometry(.48),count:22},
+ {type:'herb',label:'bylina',color:0x9bdc78,geometry:()=>new THREE.SphereGeometry(.28,9,7),count:30},
+ {type:'stone',label:'kameň',color:0xb0aaa0,geometry:()=>new THREE.DodecahedronGeometry(.42),count:28}
+];
+for(const def of resourceDefs)for(let i=0;i<def.count;i++){
+ let a=Math.random()*Math.PI*2,r=7+Math.random()*105,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ let mat=new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:def.type==='crystal'?.55:.12,roughness:.55});
+ let mesh=new THREE.Mesh(def.geometry(),mat);mesh.position.set(x,def.type==='crystal'?.65:.35,z);mesh.castShadow=true;scene.add(mesh);
+ if(def.type==='crystal'){let glow=new THREE.PointLight(def.color,.7,5);glow.position.copy(mesh.position);scene.add(glow)}
+ resources.push({mesh,type:def.type,label:def.label,baseY:mesh.position.y,phase:Math.random()*6});
 }
-groundGeo.computeVertexNormals();
-const ground = new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x536d4c,roughness:1}));
-ground.receiveShadow=true; scene.add(ground);
-
-const player = new THREE.Group(); scene.add(player);
-const bodyMat = new THREE.MeshStandardMaterial({color:0x647b72,roughness:.8});
-const skinMat = new THREE.MeshStandardMaterial({color:0xc99c78,roughness:.9});
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),bodyMat); torso.position.y=1.05; torso.castShadow=true; player.add(torso);
-const head = new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skinMat); head.position.y=1.72; head.castShadow=true; player.add(head);
-const hair = new THREE.Mesh(new THREE.SphereGeometry(.265,16,10,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshStandardMaterial({color:0x342b28})); hair.position.y=1.78; player.add(hair);
-const legMat = new THREE.MeshStandardMaterial({color:0x403f35});
-for(const x of [-.16,.16]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,3,7),legMat);leg.position.set(x,.35,0);leg.castShadow=true;player.add(leg)}
-
-function tree(x,z,s=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4,7),new THREE.MeshStandardMaterial({color:0x594333,roughness:1}));
- trunk.position.y=2;trunk.castShadow=true;g.add(trunk);
- for(let i=0;i<4;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.15-i*.24,3.2,8),new THREE.MeshStandardMaterial({color:[0x294c3b,0x345b43,0x3c6749][i%3],roughness:1}));crown.position.y=4+i*.75;crown.castShadow=true;g.add(crown)}
- scene.add(g);
-}
-for(let i=0;i<125;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*165;tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.8)}
-// scattered stones and luminous plants
-for(let i=0;i<75;i++){
- const a=Math.random()*Math.PI*2,r=5+Math.random()*150,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.65,0),new THREE.MeshStandardMaterial({color:0x68756b,roughness:1}));
- stone.position.set(x,.25,z);stone.rotation.set(Math.random(),Math.random(),Math.random());stone.castShadow=true;scene.add(stone);
-}
-for(let i=0;i<42;i++){
- const a=Math.random()*Math.PI*2,r=5+Math.random()*100,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const bloom=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xb8e6a1}));
- bloom.position.set(x,.65,z);scene.add(bloom);
- const light=new THREE.PointLight(0x9bdc9a,.55,4);light.position.copy(bloom.position);scene.add(light);
-}
-
-let firstPerson=false, yaw=0, moveX=0, moveY=0, walking=0;
+const inventory={crystal:0,herb:0,stone:0};
+function updateInventory(){ $('#crystals').textContent=inventory.crystal;$('#herbs').textContent=inventory.herb;$('#stones').textContent=inventory.stone; }
+function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes};try{localStorage.setItem('eternia-save-v02',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v02')||'null');if(d){player.position.set(d.x||0,0,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
+let gameMinutes=480;loadGame();updateInventory();
+function collectNearest(){let nearest=null,dist=3.4;for(const r of resources){if(!r.mesh.visible)continue;let d=Math.hypot(r.mesh.position.x-player.position.x,r.mesh.position.z-player.position.z);if(d<dist){dist=d;nearest=r}}
+ if(!nearest){message.textContent='V blízkosti nič na zbieranie nie je.';return}
+ nearest.mesh.visible=false;inventory[nearest.type]++;updateInventory();message.textContent=`Získala si: ${nearest.label}!`;saveGame()}
+$('#collectBtn').addEventListener('click',collectNearest);
+$('#saveBtn').addEventListener('click',saveGame);
+let firstPerson=false,yaw=0,pitch=0.16,moveX=0,moveY=0,walking=0;
 function updateCamera(){
- if(firstPerson){camera.position.set(player.position.x,player.position.y+1.62,player.position.z);camera.rotation.set(0,yaw,0)}
- else {const offset=new THREE.Vector3(Math.sin(yaw)*6,3.1,Math.cos(yaw)*6);camera.position.copy(player.position).add(offset);camera.position.y+=1.2;camera.lookAt(player.position.x,player.position.y+1.1,player.position.z)}
+ if(firstPerson){
+   camera.position.set(player.position.x,player.position.y+1.62,player.position.z);
+   camera.rotation.order='YXZ';
+   camera.rotation.set(pitch,yaw,0);
+ }else{
+   const distance=6.2;
+   const horizontal=Math.cos(pitch)*distance;
+   const off=new THREE.Vector3(Math.sin(yaw)*horizontal,Math.sin(pitch)*distance+1.0,Math.cos(yaw)*horizontal);
+   camera.position.copy(player.position).add(off);
+   camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
+ }
 }
-cameraBtn.addEventListener('click',()=>{firstPerson=!firstPerson;cameraBtn.textContent='Kamera: '+(firstPerson?'1. osoba':'3. osoba');updateCamera()});
+$('#cameraBtn').addEventListener('click',()=>{firstPerson=!firstPerson;$('#cameraBtn').textContent='Kamera: '+(firstPerson?'1. osoba':'3. osoba');updateCamera()});
+const joy=$('#joystick'),stick=$('#stick');let active=false,pointerId=null;
+function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{active=true;pointerId=e.pointerId;joy.setPointerCapture(pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)joyMove(e)});
+function joyEnd(){active=false;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+// Camera look: drag anywhere on the world, not on the joystick or HUD buttons.
+let lookPointer=null,lastLookX=0,lastLookY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(lookPointer!==e.pointerId)return;
+ const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;
+ lastLookX=e.clientX;lastLookY=e.clientY;
+ yaw-=dx*0.006;
+ pitch=Math.max(-0.65,Math.min(0.75,pitch+dy*0.0045));
+});
+function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}
+renderer.domElement.addEventListener('pointerup',endLook);
+renderer.domElement.addEventListener('pointercancel',endLook);
 
-const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick');
-let active=false, pointerId=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
-joy.addEventListener('pointerdown',e=>{active=true;pointerId=e.pointerId;joy.setPointerCapture(pointerId);joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)joyMove(e)});
-function joyEnd(){active=false;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const speed=7.2;
- if(Math.abs(moveX)+Math.abs(moveY)>.08){
-   const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-   const dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX)).normalize();
-   player.position.addScaledVector(dir,speed*dt);
-   player.rotation.y=Math.atan2(dir.x,dir.z);
-   walking+=dt*9; torso.position.y=1.05+Math.sin(walking)*.035;
-   message.textContent='Les dýcha. Objavuj jeho tajomstvá…';
- } else {torso.position.y=1.05;message.textContent='Dotkni sa joysticku a vykroč do lesa.'}
- updateCamera();
- renderer.render(scene,camera);
-}
+const clock=new THREE.Clock();let autosave=0;
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+ if(Math.abs(moveX)+Math.abs(moveY)>.08){let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX)).normalize();player.position.addScaledVector(dir,7.2*dt);player.rotation.y=Math.atan2(dir.x,dir.z);walking+=dt*9;torso.position.y=1.05+Math.sin(walking)*.035}else torso.position.y=1.05;
+ for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}
+ gameMinutes=(gameMinutes+dt*1.8)%1440;let hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$('#clock').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
+ let daylight=Math.max(.16,Math.sin((gameMinutes/1440)*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.35+daylight*2;scene.background.setHSL(.43,.16,.12+daylight*.48);scene.fog.color.copy(scene.background);$('#weather').textContent=daylight<.25?'Noc':daylight<.45?'Súmrak':'Jasno';
+ updateCamera();renderer.render(scene,camera);autosave+=dt;if(autosave>20){saveGame();autosave=0}}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-setTimeout(()=>{loading.style.opacity='0';setTimeout(()=>loading.remove(),900)},1200);
-
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+setTimeout(()=>{let l=$('#loading');l.style.opacity='0';setTimeout(()=>l.remove(),900)},1200);
+addEventListener('pagehide',saveGame);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

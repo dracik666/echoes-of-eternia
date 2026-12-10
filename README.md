@@ -1,20 +1,17 @@
-# ECHOES OF ETERNIA · V0.1
+# ECHOES OF ETERNIA · V0.3
 
-Prvý hrateľný 3D prototyp pre iPhone Safari.
+Kompletný druhý prototyp pre iPhone Safari.
 
-## Obsah
-- 3D fantasy les vytvorený v Three.js
-- jednoduchá testovacia postava
-- dotykový joystick
-- prepínanie prvej a tretej osoby
-- základná atmosféra, svetlá, stromy, kamene a svetielkujúce rastliny
-- PWA manifest a základný service worker
+## Novinky vo V0.3
+- Zbieranie svietiacich kryštálov, bylín a kameňov tlačidlom Zobrať.
+- Inventár s počítadlami surovín.
+- Ukladanie a obnovenie pozície, inventára a herného času cez localStorage.
+- Automatické ukladanie približne každých 20 sekúnd.
+- Plynúci herný čas a cyklus deň/noc.
+- Zachovaný pohyb joystickom a prepínanie prvej a tretej osoby.
 
-## Spustenie
-Nahraj všetky súbory do koreňového priečinka GitHub repozitára a povoľ GitHub Pages:
-Settings → Pages → Deploy from a branch → main → /(root).
+## Nasadenie
+Nahraď súbory v koreňovom priečinku repozitára aktuálnymi súbormi z tohto ZIP-u. Potom otvor GitHub Pages adresu a obnov stránku. Pri aktualizácii môže pomôcť tvrdé obnovenie alebo vymazanie cache Safari.
 
-Po publikovaní otvor adresu GitHub Pages v Safari. Three.js sa načítava z CDN, preto je pri prvom spustení potrebné internetové pripojenie.
-
-## Poznámka
-Toto je základný prototyp, nie hotová hra. Model postavy a prostredie sú zatiaľ jednoduché procedurálne 3D objekty. Ďalšie verzie môžu doplniť tvorbu postavy, inventár, ukladanie, zvieratá, crafting a ďalšie dimenzie.
+Three.js sa načítava z CDN, preto je potrebné internetové pripojenie. Toto je stále prototyp; grafika, modely a systémy budú ďalej rozširované.
+\n## Oprava kamery vo V0.3\n- Otáčanie kamery potiahnutím prsta po hernej ploche.\n- Vertikálne rozhliadanie s obmedzeným uhlom.\n- Joystick a tlačidlá zostávajú samostatné, takže ťahanie kamery neblokuje pohyb.\n
