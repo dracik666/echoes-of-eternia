@@ -15,3 +15,6 @@
 #message{bottom:12px;max-width:62vw;white-space:normal;text-align:center;line-height:1.25}
 @media(max-height:700px){#actionButtons{bottom:112px;gap:5px;max-height:calc(100dvh - 205px)}#actionButtons button{min-height:32px;padding:6px 9px}#collectBtn{width:64px;height:64px;bottom:22px}}
 @media(min-width:700px){#actionButtons{right:35px;bottom:155px}#actionButtons button{min-width:120px;min-height:40px}#collectBtn{right:35px;bottom:35px;width:88px;height:88px}}
+
+#tameBtn{background:#66513bdc}#feedBtn{background:#53603bdc}#mountBtn{background:#4b5e62dc}
+\n#tameBtn{background:#66513bdc}#feedBtn{background:#53603bdc}#mountBtn{background:#4b5e62dc}\n

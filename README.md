@@ -1,27 +1,8 @@
-# ECHOES OF ETERNIA · V0.6
+# ECHOES OF ETERNIA · V0.7 WILD COMPANIONS
+Mobile browser Three.js prototype, not a finished AAA game.
 
-Mobilný fantasy prototyp pre Safari na iPhone.
+Includes previous V0.6.1 systems, repairs a malformed newline in the animation loop, and adds deer, rabbits, wolves and horses. Nearby wild animals can be tamed using herbs; tamed companions can be fed; a tamed horse can be mounted. Tamed companions are saved. The service worker cache is updated to eternia-v07.
 
-## Obsah V0.6
-- Pohyb joystickom a otáčanie kamery potiahnutím prsta.
-- Prepínanie prvej a tretej osoby.
-- Zbieranie kryštálov, bylín a kameňov.
-- Herný čas a cyklus dňa a noci.
-- Magický táborák a prvý drevený domček.
-- Nová nábytková súprava: stôl, lavica a posteľ.
-- Záhon s rastúcimi rastlinami a zberom úrody.
-- Ukladanie postupu, stavieb a záhonov do prehliadača.
+Upload all six files in this ZIP to the root of the GitHub Pages repository, replace the previous files, and commit. Then open https://dracik666.github.io/echoes-of-eternia/ and refresh after deployment. If an old build remains, close the tab and reopen in a private tab or clear github.io website data.
 
-## Nasadenie
-Rozbaľ ZIP a nahraj všetkých 6 súborov do koreňového priečinka repozitára GitHub Pages. Pri aktualizácii nahraď existujúce súbory a potvrď zmeny (Commit changes).
-
-## Poznámka
-Ide o postupne rozširovaný 3D prototyp postavený na Three.js, ktoré sa načítava z CDN. Modely stavieb a rastlín sú zatiaľ vytvárané priamo v kóde z 3D objektov. Toto vydanie pridáva herné systémy a základné dekorácie, nie hotové fotorealistické assety. Pre náročnejšiu grafiku budú potrebné samostatné kvalitné 3D modely a textúry.
-
-
-## V0.6.1 – oprava ovládania a terénu
-- Postava sa priebežne prispôsobuje výške zvlneného terénu, aby sa nezabárala do zeme.
-- Akčné tlačidlá sú v samostatnom zvislom stĺpci a neprekrývajú sa.
-- Zberanie má vlastné tlačidlo dole vpravo.
-- Zmenená verzia cache Service Worker na v0.6.1.
-Poznámka: Toto je opravná verzia rozloženia a polohy postavy, nie kompletný grafický remake.
+Three.js loads from jsDelivr, so an internet connection is required.
