@@ -1,7 +1,9 @@
-# ECHOES OF ETERNIA · V0.7.1 FIX
+# ECHOES OF ETERNIA V0.7.2 FIX
 
-Opravný balík pre mobilný Three.js prototyp. Opravené: duplicitné tlačidlá, chybný HTML zápis, rozloženie ovládania na iPhone, bezpečné okraje displeja, verzovanie cache a výška postavy nad terénom. Zachované systémy z V0.7.
+Kompletný balík so všetkými šiestimi súbormi.
 
-Nahraj všetkých 6 súborov do koreňa GitHub Pages repozitára a nahraď predchádzajúce súbory. Po commite počkaj na nasadenie. Ak Safari drží starú stránku, zavri kartu a otvor herný odkaz v súkromnom okne.
+Opravy: odstránené duplicitné tlačidlá a chybné doslovné zápisy \\n, nové rozloženie HUD pre iPhone, viditeľné označenie verzie, zarovnanie postavy s terénom, povolená orientácia na výšku aj na šírku a sieťové načítanie aktuálnych súborov cez nový Service Worker.
 
-Three.js sa načítava z jsDelivr, preto je potrebné internetové pripojenie. Ide stále o postupne vyvíjaný prototyp, nie hotovú AAA hru.
+Hra používa Three.js z CDN, preto na prvé načítanie potrebuje internetové pripojenie.
+
+Aktualizácia: nahraď v GitHub repozitári všetkých 6 súborov a potvrď Commit changes.

@@ -1,1 +1,10 @@
-{"name":"Echoes of Eternia","short_name":"Eternia","start_url":"./","display":"standalone","background_color":"#101a18","theme_color":"#101a18","orientation":"landscape","icons":[]}
+{
+  "name": "Echoes of Eternia V0.7.2",
+  "short_name": "Eternia",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101a18",
+  "theme_color": "#101a18",
+  "orientation": "any",
+  "icons": []
+}
