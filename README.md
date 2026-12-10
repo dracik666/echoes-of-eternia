@@ -17,3 +17,11 @@ Rozbaľ ZIP a nahraj všetkých 6 súborov do koreňového priečinka repozitár
 
 ## Poznámka
 Ide o postupne rozširovaný 3D prototyp postavený na Three.js, ktoré sa načítava z CDN. Modely stavieb a rastlín sú zatiaľ vytvárané priamo v kóde z 3D objektov. Toto vydanie pridáva herné systémy a základné dekorácie, nie hotové fotorealistické assety. Pre náročnejšiu grafiku budú potrebné samostatné kvalitné 3D modely a textúry.
+
+
+## V0.6.1 – oprava ovládania a terénu
+- Postava sa priebežne prispôsobuje výške zvlneného terénu, aby sa nezabárala do zeme.
+- Akčné tlačidlá sú v samostatnom zvislom stĺpci a neprekrývajú sa.
+- Zberanie má vlastné tlačidlo dole vpravo.
+- Zmenená verzia cache Service Worker na v0.6.1.
+Poznámka: Toto je opravná verzia rozloženia a polohy postavy, nie kompletný grafický remake.

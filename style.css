@@ -7,3 +7,11 @@
 #gardenBtn{right:18px;bottom:280px;padding:9px 12px;background:#3e6240dc}
 #saveBtn{right:20px;bottom:328px}
 @media(min-width:700px){#furnitureBtn{right:35px;bottom:255px}#gardenBtn{right:35px;bottom:305px}#saveBtn{right:35px;bottom:355px}}
+
+/* V0.6.1: compact vertical action stack for narrow phone screens */
+#actionButtons{position:absolute;right:14px;bottom:132px;display:flex;flex-direction:column;align-items:stretch;gap:7px;max-height:calc(100dvh - 250px);overflow-y:auto;pointer-events:auto}
+#actionButtons button{position:static;min-height:36px;min-width:104px;padding:8px 11px;font-size:12px;white-space:nowrap}
+#collectBtn{right:18px;bottom:28px;width:76px;height:76px;border-radius:50%;font-size:12px}
+#message{bottom:12px;max-width:62vw;white-space:normal;text-align:center;line-height:1.25}
+@media(max-height:700px){#actionButtons{bottom:112px;gap:5px;max-height:calc(100dvh - 205px)}#actionButtons button{min-height:32px;padding:6px 9px}#collectBtn{width:64px;height:64px;bottom:22px}}
+@media(min-width:700px){#actionButtons{right:35px;bottom:155px}#actionButtons button{min-width:120px;min-height:40px}#collectBtn{right:35px;bottom:35px;width:88px;height:88px}}
