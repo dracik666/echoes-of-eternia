@@ -1,8 +1,7 @@
-# ECHOES OF ETERNIA · V0.7 WILD COMPANIONS
-Mobile browser Three.js prototype, not a finished AAA game.
+# ECHOES OF ETERNIA · V0.7.1 FIX
 
-Includes previous V0.6.1 systems, repairs a malformed newline in the animation loop, and adds deer, rabbits, wolves and horses. Nearby wild animals can be tamed using herbs; tamed companions can be fed; a tamed horse can be mounted. Tamed companions are saved. The service worker cache is updated to eternia-v07.
+Opravný balík pre mobilný Three.js prototyp. Opravené: duplicitné tlačidlá, chybný HTML zápis, rozloženie ovládania na iPhone, bezpečné okraje displeja, verzovanie cache a výška postavy nad terénom. Zachované systémy z V0.7.
 
-Upload all six files in this ZIP to the root of the GitHub Pages repository, replace the previous files, and commit. Then open https://dracik666.github.io/echoes-of-eternia/ and refresh after deployment. If an old build remains, close the tab and reopen in a private tab or clear github.io website data.
+Nahraj všetkých 6 súborov do koreňa GitHub Pages repozitára a nahraď predchádzajúce súbory. Po commite počkaj na nasadenie. Ak Safari drží starú stránku, zavri kartu a otvor herný odkaz v súkromnom okne.
 
-Three.js loads from jsDelivr, so an internet connection is required.
+Three.js sa načítava z jsDelivr, preto je potrebné internetové pripojenie. Ide stále o postupne vyvíjaný prototyp, nie hotovú AAA hru.

@@ -170,7 +170,10 @@ function buildGarden(){
  const x=player.position.x-Math.sin(yaw)*4,z=player.position.z-Math.cos(yaw)*4;
  makeGardenBed(x,z);message.textContent='Záhon je pripravený! Rastlinky dozrejú približne za minútu.';saveGame();
 }
-$('#gardenBtn').addEventListener('click',buildGarden);\n$('#tameBtn').addEventListener('click',tameNearest);\n$('#feedBtn').addEventListener('click',feedNearest);\n$('#mountBtn').addEventListener('click',mountNearest);
+$('#gardenBtn').addEventListener('click',buildGarden);
+$('#tameBtn').addEventListener('click',tameNearest);
+$('#feedBtn').addEventListener('click',feedNearest);
+$('#mountBtn').addEventListener('click',mountNearest);
 function makeCampfire(x,z){
  const fire=new THREE.Group();fire.position.set(x,0,z);
  const stoneMat=new THREE.MeshStandardMaterial({color:0x77736a,roughness:1});
@@ -190,7 +193,7 @@ function buildCampfire(){
 $('#buildBtn').addEventListener('click',buildCampfire);
 function updateInventory(){ $('#crystals').textContent=inventory.crystal;$('#herbs').textContent=inventory.herb;$('#stones').textContent=inventory.stone; }
 function saveGame(){const data={x:player.position.x,z:player.position.z,yaw,inventory,gameMinutes,campfires:campfires.map(f=>({x:f.x,z:f.z})),huts:huts.map(h=>({x:h.x,z:h.z})),furniture:furnitureSets.map(f=>({x:f.x,z:f.z})),gardens:gardenBeds.map(b=>({x:b.x,z:b.z,progress:b.progress})),animals:animalSaveData()};try{localStorage.setItem('eternia-save-v07',JSON.stringify(data));message.textContent='Postup uložený. Les si ťa zapamätá.'}catch(e){message.textContent='Ukladanie nie je v tomto režime dostupné.'}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v07')||localStorage.getItem('eternia-save-v06')||'null');if(d){player.position.set(d.x||0,terrainHeight(d.x||0,d.z||0),d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));(d.huts||[]).forEach(h=>makeHut(h.x,h.z));(d.furniture||[]).forEach(f=>buildFurnitureSet(f.x,f.z));(d.gardens||[]).forEach(b=>makeGardenBed(b.x,b.z,b.progress||0));(d.animals||[]).forEach(a=>makeAnimal(a.type,a.x,a.z,true));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('eternia-save-v07')||localStorage.getItem('eternia-save-v06')||'null');if(d){player.position.set(d.x||0,terrainHeight(d.x||0,d.z||0)+.16,d.z||0);yaw=d.yaw||0;Object.assign(inventory,d.inventory||{});gameMinutes=d.gameMinutes||480;(d.campfires||[]).forEach(f=>makeCampfire(f.x,f.z));(d.huts||[]).forEach(h=>makeHut(h.x,h.z));(d.furniture||[]).forEach(f=>buildFurnitureSet(f.x,f.z));(d.gardens||[]).forEach(b=>makeGardenBed(b.x,b.z,b.progress||0));(d.animals||[]).forEach(a=>makeAnimal(a.type,a.x,a.z,true));updateInventory();message.textContent='Tvoj predchádzajúci postup bol obnovený.'}}catch(e){}}
 let gameMinutes=480;loadGame();updateInventory();
 function collectNearest(){let nearest=null,dist=3.4;for(const r of resources){if(!r.mesh.visible)continue;let d=Math.hypot(r.mesh.position.x-player.position.x,r.mesh.position.z-player.position.z);if(d<dist){dist=d;nearest=r}}
  let ripe=null,ripeDist=3.4;for(const b of gardenBeds){if(!b.ready)continue;let d=Math.hypot(b.x-player.position.x,b.z-player.position.z);if(d<ripeDist){ripeDist=d;ripe=b}}
@@ -238,9 +241,10 @@ renderer.domElement.addEventListener('pointercancel',endLook);
 
 const clock=new THREE.Clock();let autosave=0;
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
- player.position.y=terrainHeight(player.position.x,player.position.z);
+ player.position.y=terrainHeight(player.position.x,player.position.z)+.16;
  if(Math.abs(moveX)+Math.abs(moveY)>.08){let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX)).normalize();player.position.addScaledVector(dir,7.2*dt);player.rotation.y=Math.atan2(dir.x,dir.z);walking+=dt*9;torso.position.y=1.05+Math.sin(walking)*.035}else torso.position.y=1.05;
- for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}\n for(const a of animals){const t=performance.now()*.001+a.phase;if(a.riding){a.group.position.x=player.position.x+Math.sin(yaw)*1.3;a.group.position.z=player.position.z+Math.cos(yaw)*1.3;a.group.position.y=terrainHeight(a.group.position.x,a.group.position.z)}else if(!a.tamed){a.group.position.x=a.x+Math.sin(t*.25)*.5;a.group.position.z=a.z+Math.cos(t*.22)*.5}}
+ for(const r of resources)if(r.mesh.visible){r.mesh.position.y=r.baseY+Math.sin(performance.now()*.0018+r.phase)*.08;r.mesh.rotation.y+=dt*.45}
+ for(const a of animals){const t=performance.now()*.001+a.phase;if(a.riding){a.group.position.x=player.position.x+Math.sin(yaw)*1.3;a.group.position.z=player.position.z+Math.cos(yaw)*1.3;a.group.position.y=terrainHeight(a.group.position.x,a.group.position.z)}else if(!a.tamed){a.group.position.x=a.x+Math.sin(t*.25)*.5;a.group.position.z=a.z+Math.cos(t*.22)*.5}}
  for(const b of gardenBeds){if(!b.ready){b.progress=Math.min(1,b.progress+dt/58);const scale=.45+.55*b.progress;for(const plant of b.sprouts)plant.scale.setScalar(scale);if(b.progress>=1){b.ready=true;message.textContent='Záhon dozrel! Príď pozbierať úrodu.'}}}
  for(const f of campfires){const t=performance.now()*.006+f.phase;f.flame.scale.set(1+.12*Math.sin(t),.9+.22*Math.sin(t*1.7),1+.12*Math.cos(t));f.glow.intensity=1.7+.45*Math.sin(t*1.4)}
  gameMinutes=(gameMinutes+dt*1.8)%1440;let hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$('#clock').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
